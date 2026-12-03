@@ -1,0 +1,1 @@
+#logi o wykorzystaniu ai
