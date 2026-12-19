@@ -1,0 +1,33 @@
+#pierwsza regula
+
+title: Certutil Download From Remote URL
+id: 26b9c2b2-f795-440a-a8e8-e28140c6e719
+status: test
+description: Wykrywa użycie certutil.exe z flagami -urlcache i -verifyctl oraz URL
+references: 
+  - https://attack.mitre.org/techniques/T1105/
+  - https://lolbas-project.github.io/lolbas/Binaries/Certutil/
+author: cyberaczki
+date: 2026-12-19
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource: 
+  category: process_creation
+  product: windows
+detection: 
+  selection_img:
+    - Image|endswith: '\certutil.exe'
+    - OriginalFileName: 'CertUtil.exe'
+  selection_flag:
+    CommandLine|windash|contains:
+      - '-urlcache '
+      - '-verifyctl '
+  selection_url:
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+  condition: all of selection_*
+falsepositives:
+  - Testy adminów na ściąganie listy blokownych certyfikatów
+level: high
