@@ -1,0 +1,4 @@
+build/*
+reports/*
+.venv/*
+__pycache__/*
