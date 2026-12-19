@@ -27,7 +27,7 @@ detection:
     CommandLine|contains:
       - 'http://'
       - 'https://'
-  condition: all of selection_*
+  condition: selection_d
 falsepositives:
   - Testy adminów na ściąganie listy blokownych certyfikatów
 level: high
