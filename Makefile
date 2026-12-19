@@ -1,0 +1,9 @@
+SHELL := /bin/bash
+OFFLINE ?=
+LINT_EXCLUDE := $(if $(OFFLINE),-x attacktag -x d3_fendtag -x namespace_tag -x tag_format,)
+
+.PHONY: lint
+
+lint:
+	mkdir -p reports
+	set -o pipefail; sigma check --fail-on-error --fail-on-issues $(LINT_EXCLUDE) --junitxml reports/lint.xml rules 2>&1 | tee reports/lint.log

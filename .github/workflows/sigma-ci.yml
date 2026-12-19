@@ -1,0 +1,41 @@
+name: sigma-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pysigma
+          key: pysigma-data-${{ runner.os }}
+      - run: pip install -r requirements.txt
+      - run: make lint
+      - name: Podsumowanie lintu
+        if: always()
+        run: |
+          {
+            echo "## Lint (sigma check)"
+            echo '```'
+            tail -n 20 reports/lint.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: reports/lint.*
