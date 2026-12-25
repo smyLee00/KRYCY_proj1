@@ -1,0 +1,22 @@
+# ES|QL: wybór indeksu (klauzula FROM) dla reguł Windows.
+# Mapowanie pól na ECS robi gotowy pipeline ecs_windows; ten plik ustawia tylko indeks,
+# bo bez niego backend ES|QL generuje "from *".
+name: ES|QL Windows index selection
+priority: 30
+transformations:
+  - id: esql_index_windows_process_creation
+    type: set_state
+    key: index
+    val: 'logs-windows.sysmon_operational-*'
+    rule_conditions:
+      - type: logsource
+        product: windows
+        category: process_creation
+  - id: esql_index_windows_security
+    type: set_state
+    key: index
+    val: 'logs-system.security-*'
+    rule_conditions:
+      - type: logsource
+        product: windows
+        service: security
