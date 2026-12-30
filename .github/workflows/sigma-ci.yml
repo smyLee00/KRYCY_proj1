@@ -58,3 +58,34 @@ jobs:
           path: |
             build/queries/
             reports/convert-results.json
+  test:
+    name: test
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testy jednostkowe silnika
+        run: make unit
+      - name: Testy regresyjne reguł
+        run: make test
+      - name: Raport pass/fail do podsumowania
+        if: always()
+        run: |
+          if [ -f reports/test-report.md ]; then
+            cat reports/test-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Brak raportu testów (testy jednostkowe silnika nie przeszły?)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            reports/test-results.*
+            reports/test-report.md
+            reports/unit-tests.xml
