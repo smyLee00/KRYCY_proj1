@@ -1,21 +1,19 @@
-#pierwsza regula
-
-title: Certutil Download From Remote URL
-id: 26b9c2b2-f795-440a-a8e8-e28140c6e719
+title: Certutil Used To Download Remote File
+id: 5ced1a42-58d0-4a6e-a1b2-fc7dfc2b05b5
 status: test
-description: Wykrywa użycie certutil.exe z flagami -urlcache i -verifyctl oraz URL
-references: 
+description: Detects certutil.exe used with -urlcache or -verifyctl together with a URL, a common living-off-the-land technique to download tools onto a host.
+references:
   - https://attack.mitre.org/techniques/T1105/
   - https://lolbas-project.github.io/lolbas/Binaries/Certutil/
-author: cyberaczki
+author: KRYCY26Z P01 Team
 date: 2026-12-19
 tags:
   - attack.command-and-control
   - attack.t1105
-logsource: 
+logsource:
   category: process_creation
   product: windows
-detection: 
+detection:
   selection_img:
     - Image|endswith: '\certutil.exe'
     - OriginalFileName: 'CertUtil.exe'
@@ -29,5 +27,10 @@ detection:
       - 'https://'
   condition: all of selection_*
 falsepositives:
-  - Testy adminów na ściąganie listy blokownych certyfikatów
+  - Administrators testing certificate revocation list retrieval
 level: high
+ads:
+  strategy: Detects a signed Windows binary (certutil.exe) being abused to download a file from the network. The rule requires three things at once - the certutil binary (by path or by PE original file name), a download-capable flag (-urlcache or -verifyctl, any dash variant) and an http/https URL in the command line.
+  technical_context: Requires Sysmon Event ID 1 (process creation) with the CommandLine field. The OriginalFileName field is filled by Sysmon 10+ and lets the rule catch a renamed copy of certutil. With older Sysmon versions only the Image path is available.
+  blind_spots: A renamed certutil on hosts without OriginalFileName telemetry; downloads through other LOLBins (bitsadmin, curl.exe, PowerShell); URLs passed without a scheme or built at runtime; process creation logged only as Security 4688 (the conversion targets Sysmon).
+  response: Isolate the host, collect the downloaded file from the path in the command line and hash it, check the URL and its domain in proxy/DNS logs, and review the parent process and user that launched certutil.
