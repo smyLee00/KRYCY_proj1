@@ -11,3 +11,11 @@ lint:
 .PHONY: convert
 convert:
 	python3 tools/convert.py
+
+.PHONY: unit test
+unit:
+	mkdir -p reports
+	python3 -m pytest -q tests --junitxml=reports/unit-tests.xml
+
+test:
+	python3 tools/run_tests.py
