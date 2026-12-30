@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 jobs:
+  # S.2 - lint reguł; wymagany check w ochronie gałęzi main
   lint:
     name: lint
     runs-on: ubuntu-latest
@@ -39,6 +40,8 @@ jobs:
         with:
           name: lint-report
           path: reports/lint.*
+
+  # S.3 - konwersja do Splunk SPL i Elastic ES|QL
   convert:
     name: convert
     needs: lint
@@ -58,6 +61,8 @@ jobs:
           path: |
             build/queries/
             reports/convert-results.json
+
+  # S.4 - testy silnika i testy reguł na próbkach
   test:
     name: test
     needs: lint
@@ -89,3 +94,27 @@ jobs:
             reports/test-results.*
             reports/test-report.md
             reports/unit-tests.xml
+
+  # S.6 - karty ADS z metadanych reguł
+  docs:
+    name: docs
+    needs: [convert, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Pobierz wyniki testów (do sekcji Validation)
+        uses: actions/download-artifact@v4
+        with:
+          name: test-results
+          path: reports
+      - name: Karty ADS
+        run: make ads
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ads-cards
+          path: build/ads/
